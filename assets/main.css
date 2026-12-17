@@ -492,3 +492,81 @@ textarea:focus {
         padding: 16px;
     }
 }
+
+
+/* SÉLECTION DES GROUPES MUSCULAIRES */
+
+.anatomy-left {
+    min-width: 0;
+}
+
+.muscle-selector {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px 20px;
+}
+
+.muscle-selector p {
+    width: 100%;
+    margin: 0 0 5px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 11px;
+    letter-spacing: 1.5px;
+}
+
+.muscle-choice {
+    padding: 9px 13px;
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    background: var(--bg-card);
+    color: var(--text-secondary);
+    font-size: 12px;
+    transition: all var(--transition);
+}
+
+.muscle-choice:hover {
+    border-color: var(--accent-primary);
+    color: var(--text-primary);
+}
+
+.muscle-choice.active {
+    background: var(--accent-primary);
+    border-color: var(--accent-primary);
+    color: #071413;
+    font-weight: 700;
+}
+
+.exercise-list {
+    margin-top: 24px;
+}
+
+.exercise-list > p {
+    color: var(--text-muted);
+    font-size: 11px;
+    letter-spacing: 1px;
+}
+
+.exercise-list ul {
+    padding-left: 18px;
+    color: var(--text-secondary);
+    font-size: 13px;
+}
+
+.exercise-list li {
+    margin: 9px 0;
+}
+
+@media (max-width: 750px) {
+    .muscle-selector {
+        padding-bottom: 20px;
+    }
+
+    .muscle-choice {
+        font-size: 11px;
+        padding: 8px 11px;
+    }
+}

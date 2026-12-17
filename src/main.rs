@@ -11,6 +11,20 @@ fn main() {
 
 #[component]
 fn App() -> Element {
+    // Groupe musculaire actuellement sélectionné
+    let mut selected_muscle = use_signal(|| "Épaules");
+
+    // Données affichées selon le groupe sélectionné
+    let (progression, exercises): (&str, &[&str]) = match selected_muscle() {
+        "Pectoraux" => ("+4,0 kg", &["Développé couché", "Développé incliné", "Écartés poulie"]),
+        "Épaules" => ("+6,5 kg", &["Développé militaire", "Élévations latérales", "Oiseau"]),
+        "Biceps" => ("+2,5 kg", &["Curl barre", "Curl incliné", "Curl marteau"]),
+        "Dos" => ("+5,0 kg", &["Tractions", "Rowing barre", "Tirage vertical"]),
+        "Quadriceps" => ("+7,5 kg", &["Squat", "Presse à cuisses", "Leg extension"]),
+        "Ischio-jambiers" => ("+3,0 kg", &["Soulevé de terre roumain", "Leg curl", "Good morning"]),
+        _ => ("+0 kg", &[]),
+    };
+
     rsx! {
         document::Link {
             rel: "stylesheet",
@@ -20,7 +34,6 @@ fn App() -> Element {
         main {
             id: "main",
 
-            // En-tête
             header {
                 class: "app-header",
                 div {
@@ -33,11 +46,9 @@ fn App() -> Element {
                 }
             }
 
-            // Contenu principal
             section {
                 class: "dashboard",
 
-                // Carte anatomique
                 div {
                     class: "anatomy-card",
 
@@ -45,7 +56,7 @@ fn App() -> Element {
                         class: "section-heading",
                         div {
                             h2 { "Carte musculaire" }
-                            p { "Visualise ta progression musculaire." }
+                            p { "Sélectionne un groupe musculaire pour consulter ses informations." }
                         }
                         span { "VUE DU CORPS" }
                     }
@@ -53,31 +64,72 @@ fn App() -> Element {
                     div {
                         class: "anatomy-content",
 
+                        // Silhouettes et sélection des muscles
                         div {
-                    class: "body-view",
+                            class: "anatomy-left",
 
-                 div {
-                    class: "body-image-container",
-                    span { class: "body-label", "FACE" }
-                    img {
-                        src: BODY_FRONT,
-                        alt: "Silhouette musculaire vue de face",
-                        class: "body-image"
+                            div {
+                                class: "body-view",
+
+                                div {
+                                    class: "body-image-container",
+                                    span { class: "body-label", "FACE" }
+                                    img {
+                                        src: BODY_FRONT,
+                                        alt: "Silhouette musculaire vue de face",
+                                        class: "body-image"
+                                    }
+                                }
+
+                                div {
+                                    class: "body-image-container",
+                                    span { class: "body-label", "DOS" }
+                                    img {
+                                        src: BODY_BACK,
+                                        alt: "Silhouette musculaire vue de dos",
+                                        class: "body-image"
+                                    }
+                                }
+                            }
+
+                            div {
+                                class: "muscle-selector",
+                                p { "GROUPES MUSCULAIRES" }
+
+                                button {
+                                    class: if selected_muscle() == "Pectoraux" { "muscle-choice active" } else { "muscle-choice" },
+                                    onclick: move |_| selected_muscle.set("Pectoraux"),
+                                    "Pectoraux"
+                                }
+                                button {
+                                    class: if selected_muscle() == "Épaules" { "muscle-choice active" } else { "muscle-choice" },
+                                    onclick: move |_| selected_muscle.set("Épaules"),
+                                    "Épaules"
+                                }
+                                button {
+                                    class: if selected_muscle() == "Biceps" { "muscle-choice active" } else { "muscle-choice" },
+                                    onclick: move |_| selected_muscle.set("Biceps"),
+                                    "Biceps"
+                                }
+                                button {
+                                    class: if selected_muscle() == "Dos" { "muscle-choice active" } else { "muscle-choice" },
+                                    onclick: move |_| selected_muscle.set("Dos"),
+                                    "Dos"
+                                }
+                                button {
+                                    class: if selected_muscle() == "Quadriceps" { "muscle-choice active" } else { "muscle-choice" },
+                                    onclick: move |_| selected_muscle.set("Quadriceps"),
+                                    "Quadriceps"
+                                }
+                                button {
+                                    class: if selected_muscle() == "Ischio-jambiers" { "muscle-choice active" } else { "muscle-choice" },
+                                    onclick: move |_| selected_muscle.set("Ischio-jambiers"),
+                                    "Ischio-jambiers"
+                                }
+                            }
                         }
-                    }
 
-                div {
-                class: "body-image-container",
-                span { class: "body-label", "DOS" }
-                img {
-                    src: BODY_BACK,
-                    alt: "Silhouette musculaire vue de dos",
-                    class: "body-image"
-                    }
-                }
-}
-
-                        // Statistiques du muscle sélectionné
+                        // Informations du groupe sélectionné
                         aside {
                             class: "muscle-card",
 
@@ -86,18 +138,28 @@ fn App() -> Element {
                                 "✦"
                             }
 
-                            p { class: "eyebrow", "GROUPE MUSCULAIRE" }
-                            h3 { "Épaules" }
+                            p {
+                                class: "eyebrow",
+                                "GROUPE MUSCULAIRE"
+                            }
+
+                            h3 { "{selected_muscle}" }
 
                             div {
                                 class: "progression",
                                 p { "Progression" }
-                                strong { "+6,5 kg" }
+                                strong { "{progression}" }
                             }
 
                             div {
-                                class: "chart-placeholder",
-                                "Évolution de tes performances"
+                                class: "exercise-list",
+                                p { "EXERCICES ASSOCIÉS" }
+
+                                ul {
+                                    for exercise in exercises.iter() {
+                                        li { "{exercise}" }
+                                    }
+                                }
                             }
 
                             button {
