@@ -5,23 +5,74 @@ const MAIN_CSS: Asset = asset!("/assets/main.css");
 const BODY_FRONT: Asset = asset!("/assets/body-front.png");
 const BODY_BACK: Asset = asset!("/assets/body-back.png");
 
+const MUSCLE_GROUPS: [&str; 6] = [
+    "Pectoraux",
+    "Épaules",
+    "Biceps",
+    "Dos",
+    "Quadriceps",
+    "Ischio-jambiers",
+];
+
 fn main() {
     dioxus::launch(App);
 }
 
 #[component]
 fn App() -> Element {
-    // Groupe musculaire actuellement sélectionné
     let mut selected_muscle = use_signal(|| "Épaules");
 
-    // Données affichées selon le groupe sélectionné
-    let (progression, exercises): (&str, &[&str]) = match selected_muscle() {
-        "Pectoraux" => ("+4,0 kg", &["Développé couché", "Développé incliné", "Écartés poulie"]),
-        "Épaules" => ("+6,5 kg", &["Développé militaire", "Élévations latérales", "Oiseau"]),
-        "Biceps" => ("+2,5 kg", &["Curl barre", "Curl incliné", "Curl marteau"]),
-        "Dos" => ("+5,0 kg", &["Tractions", "Rowing barre", "Tirage vertical"]),
-        "Quadriceps" => ("+7,5 kg", &["Squat", "Presse à cuisses", "Leg extension"]),
-        "Ischio-jambiers" => ("+3,0 kg", &["Soulevé de terre roumain", "Leg curl", "Good morning"]),
+    let selected = selected_muscle();
+
+    let (progression, exercises): (&str, &[&str]) = match selected {
+        "Pectoraux" => (
+            "+4,0 kg",
+            &[
+                "Développé couché",
+                "Développé incliné",
+                "Écartés poulie",
+            ],
+        ),
+        "Épaules" => (
+            "+6,5 kg",
+            &[
+                "Développé militaire",
+                "Élévations latérales",
+                "Oiseau",
+            ],
+        ),
+        "Biceps" => (
+            "+2,5 kg",
+            &[
+                "Curl barre",
+                "Curl incliné",
+                "Curl marteau",
+            ],
+        ),
+        "Dos" => (
+            "+5,0 kg",
+            &[
+                "Tractions",
+                "Rowing barre",
+                "Tirage vertical",
+            ],
+        ),
+        "Quadriceps" => (
+            "+7,5 kg",
+            &[
+                "Squat",
+                "Presse à cuisses",
+                "Leg extension",
+            ],
+        ),
+        "Ischio-jambiers" => (
+            "+3,0 kg",
+            &[
+                "Leg curl assis",
+                "Leg curl allongé",
+                "Nordic curl",
+            ],
+        ),
         _ => ("+0 kg", &[]),
     };
 
@@ -34,37 +85,47 @@ fn App() -> Element {
         main {
             id: "main",
 
+            // En-tête
             header {
                 class: "app-header",
+
                 div {
                     h1 { "GYMTRACK" }
                     p { "Ton entraînement. Tes données. Ta progression." }
                 }
+
                 div {
                     class: "profile",
                     "MP"
                 }
             }
 
+            // Tableau de bord
             section {
                 class: "dashboard",
 
                 div {
                     class: "anatomy-card",
 
+                    // Titre
                     div {
                         class: "section-heading",
+
                         div {
                             h2 { "Carte musculaire" }
-                            p { "Sélectionne un groupe musculaire pour consulter ses informations." }
+                            p {
+                                "Sélectionne un groupe musculaire pour consulter ses informations."
+                            }
                         }
+
                         span { "VUE DU CORPS" }
                     }
 
+                    // Contenu
                     div {
                         class: "anatomy-content",
 
-                        // Silhouettes et sélection des muscles
+                        // Silhouettes et sélection
                         div {
                             class: "anatomy-left",
 
@@ -73,7 +134,12 @@ fn App() -> Element {
 
                                 div {
                                     class: "body-image-container",
-                                    span { class: "body-label", "FACE" }
+
+                                    span {
+                                        class: "body-label",
+                                        "FACE"
+                                    }
+
                                     img {
                                         src: BODY_FRONT,
                                         alt: "Silhouette musculaire vue de face",
@@ -83,7 +149,12 @@ fn App() -> Element {
 
                                 div {
                                     class: "body-image-container",
-                                    span { class: "body-label", "DOS" }
+
+                                    span {
+                                        class: "body-label",
+                                        "DOS"
+                                    }
+
                                     img {
                                         src: BODY_BACK,
                                         alt: "Silhouette musculaire vue de dos",
@@ -92,44 +163,34 @@ fn App() -> Element {
                                 }
                             }
 
+                            // Boutons des groupes musculaires
                             div {
                                 class: "muscle-selector",
+
                                 p { "GROUPES MUSCULAIRES" }
 
-                                button {
-                                    class: if selected_muscle() == "Pectoraux" { "muscle-choice active" } else { "muscle-choice" },
-                                    onclick: move |_| selected_muscle.set("Pectoraux"),
-                                    "Pectoraux"
-                                }
-                                button {
-                                    class: if selected_muscle() == "Épaules" { "muscle-choice active" } else { "muscle-choice" },
-                                    onclick: move |_| selected_muscle.set("Épaules"),
-                                    "Épaules"
-                                }
-                                button {
-                                    class: if selected_muscle() == "Biceps" { "muscle-choice active" } else { "muscle-choice" },
-                                    onclick: move |_| selected_muscle.set("Biceps"),
-                                    "Biceps"
-                                }
-                                button {
-                                    class: if selected_muscle() == "Dos" { "muscle-choice active" } else { "muscle-choice" },
-                                    onclick: move |_| selected_muscle.set("Dos"),
-                                    "Dos"
-                                }
-                                button {
-                                    class: if selected_muscle() == "Quadriceps" { "muscle-choice active" } else { "muscle-choice" },
-                                    onclick: move |_| selected_muscle.set("Quadriceps"),
-                                    "Quadriceps"
-                                }
-                                button {
-                                    class: if selected_muscle() == "Ischio-jambiers" { "muscle-choice active" } else { "muscle-choice" },
-                                    onclick: move |_| selected_muscle.set("Ischio-jambiers"),
-                                    "Ischio-jambiers"
+                                div {
+                                    class: "muscle-options",
+
+                                    for muscle in MUSCLE_GROUPS {
+                                        button {
+                                            key: "{muscle}",
+                                            class: if selected == muscle {
+                                                "muscle-choice active"
+                                            } else {
+                                                "muscle-choice"
+                                            },
+                                            onclick: move |_| {
+                                                selected_muscle.set(muscle);
+                                            },
+                                            "{muscle}"
+                                        }
+                                    }
                                 }
                             }
                         }
 
-                        // Informations du groupe sélectionné
+                        // Carte d'informations
                         aside {
                             class: "muscle-card",
 
@@ -143,21 +204,26 @@ fn App() -> Element {
                                 "GROUPE MUSCULAIRE"
                             }
 
-                            h3 { "{selected_muscle}" }
+                            h3 { "{selected}" }
 
                             div {
                                 class: "progression",
+
                                 p { "Progression" }
+
                                 strong { "{progression}" }
                             }
 
                             div {
                                 class: "exercise-list",
+
                                 p { "EXERCICES ASSOCIÉS" }
 
                                 ul {
-                                    for exercise in exercises.iter() {
-                                        li { "{exercise}" }
+                                    for exercise in exercises {
+                                        li {
+                                            "{exercise}"
+                                        }
                                     }
                                 }
                             }
