@@ -604,3 +604,155 @@ h1, h2, h3, p {
         padding: 20px;
     }
 }
+
+/* =========================================
+   NAVIGATION & PAGES SECONDAIRES (ÉTAPE 1)
+   ========================================= */
+
+.brand {
+    cursor: pointer;
+}
+
+.app-nav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px;
+
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 999px;
+}
+
+.nav-item {
+    padding: 8px 16px;
+    border: 0;
+    border-radius: 999px;
+
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 500;
+
+    transition:
+        background var(--transition),
+        color var(--transition);
+}
+
+.nav-item:hover {
+    color: var(--text-primary);
+}
+
+.nav-item.active {
+    background: var(--bg-card-hover);
+    color: var(--accent-primary);
+    font-weight: 650;
+}
+
+.btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 9px 16px;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+
+    background: var(--bg-card);
+    color: var(--text-primary);
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+
+    transition:
+        border-color var(--transition),
+        background var(--transition);
+}
+
+.btn-secondary:hover {
+    border-color: var(--accent-primary);
+    background: var(--bg-card-hover);
+}
+
+/* PAGE EXERCICES */
+
+.filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 24px;
+}
+
+.exercises-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 16px;
+}
+
+.exercise-item-card {
+    padding: 20px;
+
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+
+    transition:
+        border-color var(--transition),
+        transform var(--transition);
+}
+
+.exercise-item-card:hover {
+    border-color: var(--accent-primary);
+    transform: translateY(-2px);
+}
+
+.exercise-item-card h3 {
+    margin: 8px 0 6px;
+    font-size: 16px;
+}
+
+/* PAGES EN ATTENTE (SÉANCES / HISTORIQUE) */
+
+.empty-page {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 64px 24px;
+    gap: 10px;
+}
+
+.empty-page h2 {
+    margin: 4px 0 0;
+    font-size: 22px;
+}
+
+.empty-page p {
+    max-width: 440px;
+    margin-bottom: 14px;
+    color: var(--text-secondary);
+}
+
+/* RESPONSIVE NAVIGATION */
+
+@media (max-width: 900px) {
+    .app-header {
+        flex-wrap: wrap;
+        gap: 16px;
+    }
+
+    .app-nav {
+        order: 3;
+        width: 100%;
+        justify-content: space-between;
+        overflow-x: auto;
+    }
+
+    .nav-item {
+        flex: 1;
+        text-align: center;
+        padding: 8px 10px;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+}
