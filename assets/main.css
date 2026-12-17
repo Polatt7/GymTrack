@@ -242,121 +242,36 @@ h1, h2, h3, p {
     mix-blend-mode: screen;
 }
 
-.muscle-overlay {
+.muscle-svg {
     position: absolute;
     inset: 0;
     z-index: 2;
-    pointer-events: none;
-    overflow: hidden;
-}
 
-.muscle-zone {
-    position: absolute;
-    opacity: 0;
-    background: var(--accent-primary);
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+
     mix-blend-mode: color;
-    filter: blur(2px) drop-shadow(0 0 6px rgba(53, 208, 195, 0.45));
-    transition: opacity var(--transition), filter var(--transition);
 }
 
-.muscle-zone.selected {
-    opacity: 0.9;
+.muscle-path {
+    fill: var(--accent-primary);
+    fill-opacity: 0;
+    cursor: pointer;
+
+    transition:
+        fill-opacity var(--transition),
+        filter var(--transition);
+}
+
+.muscle-path:hover {
+    fill-opacity: 0.35;
+}
+
+.muscle-path.selected {
+    fill-opacity: 0.9;
+    filter: blur(1.5px) drop-shadow(0 0 6px rgba(53, 208, 195, 0.5));
     animation: muscle-pulse 2.4s ease-in-out infinite;
-}
-
-/* ZONES — VUE DE FACE (calées sur body-front.png 1075x1463) */
-
-.front-pecs {
-    left: 37%;
-    top: 19%;
-    width: 26%;
-    height: 9.5%;
-    clip-path: polygon(
-        2% 20%, 18% 0%, 46% 8%, 50% 24%,
-        54% 8%, 82% 0%, 98% 20%,
-        92% 84%, 72% 100%, 52% 86%,
-        48% 86%, 28% 100%, 8% 84%
-    );
-}
-
-.front-delts {
-    left: 27%;
-    top: 17.5%;
-    width: 46%;
-    height: 10%;
-    clip-path: polygon(
-        18% 0%, 30% 14%, 24% 72%, 10% 100%, 0% 62%, 6% 18%, 18% 0%,
-        82% 0%, 94% 18%, 100% 62%, 90% 100%, 76% 72%, 70% 14%, 82% 0%
-    );
-}
-
-.front-biceps {
-    left: 23%;
-    top: 25.5%;
-    width: 54%;
-    height: 11.5%;
-    clip-path: polygon(
-        14% 0%, 26% 10%, 20% 72%, 8% 100%, 0% 78%, 6% 24%, 14% 0%,
-        86% 0%, 94% 24%, 100% 78%, 92% 100%, 80% 72%, 74% 10%, 86% 0%
-    );
-}
-
-.front-quads {
-    left: 33%;
-    top: 43%;
-    width: 34%;
-    height: 23%;
-    clip-path: polygon(
-        14% 0%, 44% 12%, 47% 45%, 41% 100%, 16% 100%, 2% 55%, 6% 18%, 14% 0%,
-        86% 0%, 94% 18%, 98% 55%, 84% 100%, 59% 100%, 53% 45%, 56% 12%, 86% 0%
-    );
-}
-
-/* ZONES — VUE DE DOS (calées sur body-back.png 1075x1463) */
-
-.back-delts {
-    left: 27%;
-    top: 17.5%;
-    width: 46%;
-    height: 9.5%;
-    clip-path: polygon(
-        18% 0%, 32% 16%, 24% 74%, 10% 100%, 0% 64%, 6% 18%, 18% 0%,
-        82% 0%, 94% 18%, 100% 64%, 90% 100%, 76% 74%, 68% 16%, 82% 0%
-    );
-}
-
-.back-lats {
-    left: 34%;
-    top: 19%;
-    width: 32%;
-    height: 21%;
-    clip-path: polygon(
-        8% 12%, 34% 0%, 50% 6%, 66% 0%, 92% 12%,
-        98% 42%, 82% 78%, 64% 100%, 50% 88%,
-        36% 100%, 18% 78%, 2% 42%
-    );
-}
-
-.back-arms {
-    left: 24%;
-    top: 25%;
-    width: 52%;
-    height: 11.5%;
-    clip-path: polygon(
-        14% 0%, 25% 12%, 19% 74%, 8% 100%, 0% 76%, 6% 24%, 14% 0%,
-        86% 0%, 94% 24%, 100% 76%, 92% 100%, 81% 74%, 75% 12%, 86% 0%
-    );
-}
-
-.back-hamstrings {
-    left: 34%;
-    top: 51%;
-    width: 32%;
-    height: 16%;
-    clip-path: polygon(
-        12% 0%, 44% 8%, 46% 45%, 39% 100%, 16% 100%, 3% 52%, 6% 14%, 12% 0%,
-        88% 0%, 94% 14%, 97% 52%, 84% 100%, 61% 100%, 54% 45%, 56% 8%, 88% 0%
-    );
 }
 
 @keyframes muscle-pulse {
@@ -573,7 +488,7 @@ h1, h2, h3, p {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .muscle-zone.selected {
+    .muscle-path.selected {
         animation: none;
     }
 }
