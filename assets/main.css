@@ -1,46 +1,408 @@
-/* App-wide styling */
+
+/* ========================================
+   GYMTRACK — DESIGN SYSTEM
+   ======================================== */
+
+/* 1. Couleurs et variables globales */
+:root {
+    color-scheme: dark;
+
+    --bg-primary: #09090b;
+    --bg-secondary: #111113;
+    --bg-card: #18181b;
+    --bg-card-hover: #222225;
+
+    --text-primary: #ffffff;
+    --text-secondary: #a1a1aa;
+    --text-muted: #71717a;
+
+    --accent-primary: #35d0c3;
+    --accent-primary-hover: #27b5aa;
+
+    --accent-danger: #ef4444;
+    --accent-danger-soft: #3b171b;
+
+    --border-color: #29292e;
+
+    --radius-sm: 8px;
+    --radius-md: 14px;
+    --radius-lg: 20px;
+
+    --transition: 180ms ease;
+}
+
+/* 2. Réinitialisation */
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
 body {
-    background-color: #0f1116;
-    color: #ffffff;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    margin: 20px;
+    margin: 0;
+    min-width: 320px;
+    min-height: 100vh;
+
+    background: var(--bg-primary);
+    color: var(--text-primary);
+
+    font-family:
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif;
+
+    font-size: 15px;
+    line-height: 1.5;
+
+    -webkit-font-smoothing: antialiased;
+}
+
+/* 3. Éléments généraux */
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+h1, h2, h3, h4, p {
+    margin-top: 0;
+}
+
+/* 4. Conteneurs */
+#main,
+#hero {
+    width: 100%;
+    min-height: 100vh;
 }
 
 #hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+
+/* 5. Cartes */
+.card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+
+    transition:
+        background var(--transition),
+        border-color var(--transition);
+}
+
+.card:hover {
+    background: var(--bg-card-hover);
+}
+
+/* 6. Boutons */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    min-height: 44px;
+    padding: 10px 18px;
+
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+
+    background: var(--text-primary);
+    color: var(--bg-primary);
+
+    font-weight: 600;
+
+    transition:
+        background var(--transition),
+        transform var(--transition);
+}
+
+.btn:hover {
+    background: #e4e4e7;
+}
+
+.btn:active {
+    transform: scale(0.98);
+}
+
+.btn-accent {
+    background: var(--accent-primary);
+    color: #071413;
+}
+
+.btn-accent:hover {
+    background: var(--accent-primary-hover);
+}
+
+/* 7. Champs de saisie */
+input,
+select,
+textarea {
+    width: 100%;
+    padding: 12px 14px;
+
+    color: var(--text-primary);
+    background: var(--bg-secondary);
+
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+
+    outline: none;
+    transition: border-color var(--transition);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: var(--accent-primary);
+}
+
+/* 8. Liens de navigation */
+#links {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    max-width: 400px;
+}
+
+#links a {
+    padding: 12px 16px;
+    color: var(--text-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+
+    transition:
+        color var(--transition),
+        background var(--transition);
+}
+
+#links a:hover {
+    color: var(--text-primary);
+    background: var(--bg-card);
+}
+
+/* 9. Scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bg-primary);
+}
+
+::-webkit-scrollbar-thumb {
+    background: #3f3f46;
+    border-radius: 10px;
+}
+
+/* 10. Sélection du texte */
+::selection {
+    background: var(--accent-primary);
+    color: #071413;
+}
+
+/* 11. Accessibilité */
+:focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 3px;
+}
+
+/* 12. Adaptation mobile */
+@media (max-width: 600px) {
+    #hero {
+        padding: 16px;
+    }
+
+    .card {
+        padding: 16px;
+    }
+}
+
+
+/* EN-TÊTE */
+.app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 28px 4%;
+}
+
+.app-header h1 {
     margin: 0;
+    font-size: 26px;
+    letter-spacing: 2px;
+}
+
+.app-header p {
+    color: var(--text-secondary);
+    margin: 5px 0 0;
+}
+
+.profile {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+}
+
+/* TABLEAU DE BORD */
+.dashboard {
+    max-width: 1250px;
+    margin: 30px auto;
+    padding: 0 24px;
+}
+
+/* CARTE ANATOMIQUE */
+.anatomy-card {
+    padding: 28px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.section-heading h2 {
+    margin-bottom: 5px;
+}
+
+.section-heading p {
+    color: var(--text-secondary);
+}
+
+.section-heading span,
+.eyebrow {
+    color: var(--accent-primary);
+    font-size: 11px;
+    letter-spacing: 1.5px;
+}
+
+/* DISPOSITION DU CORPS ET DES STATISTIQUES */
+.anatomy-content {
+    display: grid;
+    grid-template-columns: 1fr 280px;
+    gap: 30px;
+    align-items: center;
+}
+
+.body-view {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 35px;
+    min-height: 390px;
+}
+
+.body-placeholder {
+    width: 190px;
+    height: 350px;
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
+    gap: 12px;
+    border: 1px dashed #3f3f46;
+    border-radius: 16px;
+    color: var(--text-secondary);
 }
 
-#links {
-    width: 400px;
-    text-align: left;
-    font-size: x-large;
-    color: white;
-    display: flex;
-    flex-direction: column;
+.body-placeholder span {
+    font-size: 12px;
+    letter-spacing: 2px;
 }
 
-#links a {
-    color: white;
-    text-decoration: none;
-    margin-top: 20px;
-    margin: 10px 0px;
-    border: white 1px solid;
-    border-radius: 5px;
-    padding: 10px;
+.body-placeholder p {
+    font-size: 13px;
 }
 
-#links a:hover {
-    background-color: #1f1f1f;
-    cursor: pointer;
+/* CARTE MUSCLE */
+.muscle-card {
+    padding: 22px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
 }
 
-#header {
-    max-width: 1200px;
+.muscle-icon {
+    color: var(--accent-primary);
+    font-size: 24px;
 }
 
+.muscle-card h3 {
+    font-size: 22px;
+}
 
+.progression {
+    margin-top: 25px;
+}
 
+.progression p {
+    color: var(--text-secondary);
+    margin-bottom: 4px;
+}
+
+.progression strong {
+    color: var(--accent-primary);
+    font-size: 25px;
+}
+
+.chart-placeholder {
+    height: 90px;
+    margin: 20px 0;
+    display: grid;
+    place-items: center;
+    color: var(--text-muted);
+    font-size: 12px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.muscle-card .btn {
+    width: 100%;
+}
+
+/* RESPONSIVE */
+@media (max-width: 750px) {
+    .anatomy-content {
+        grid-template-columns: 1fr;
+    }
+
+    .body-view {
+        gap: 12px;
+    }
+
+    .body-placeholder {
+        width: 45%;
+    }
+
+    .section-heading {
+        align-items: flex-start;
+        gap: 10px;
+    }
+}
