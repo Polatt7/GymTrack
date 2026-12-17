@@ -1,4 +1,3 @@
-
 use dioxus::prelude::*;
 
 const MAIN_CSS: Asset = asset!("/assets/main.css");
@@ -20,58 +19,25 @@ fn main() {
 
 #[component]
 fn App() -> Element {
-    let mut selected_muscle = use_signal(|| "Épaules");
-
+    // String évite les problèmes de durée de vie avec le signal.
+    let mut selected_muscle = use_signal(|| String::from("Épaules"));
     let selected = selected_muscle();
 
-    let (progression, exercises): (&str, &[&str]) = match selected {
+    let (progression, exercises): (&str, &[&str]) = match selected.as_str() {
         "Pectoraux" => (
             "+4,0 kg",
-            &[
-                "Développé couché",
-                "Développé incliné",
-                "Écartés poulie",
-            ],
+            &["Développé couché", "Développé incliné", "Écartés poulie"],
         ),
         "Épaules" => (
             "+6,5 kg",
-            &[
-                "Développé militaire",
-                "Élévations latérales",
-                "Oiseau",
-            ],
+            &["Développé militaire", "Élévations latérales", "Oiseau"],
         ),
-        "Biceps" => (
-            "+2,5 kg",
-            &[
-                "Curl barre",
-                "Curl incliné",
-                "Curl marteau",
-            ],
-        ),
-        "Dos" => (
-            "+5,0 kg",
-            &[
-                "Tractions",
-                "Rowing barre",
-                "Tirage vertical",
-            ],
-        ),
-        "Quadriceps" => (
-            "+7,5 kg",
-            &[
-                "Squat",
-                "Presse à cuisses",
-                "Leg extension",
-            ],
-        ),
+        "Biceps" => ("+2,5 kg", &["Curl barre", "Curl incliné", "Curl marteau"]),
+        "Dos" => ("+5,0 kg", &["Tractions", "Rowing barre", "Tirage vertical"]),
+        "Quadriceps" => ("+7,5 kg", &["Squat", "Presse à cuisses", "Leg extension"]),
         "Ischio-jambiers" => (
             "+3,0 kg",
-            &[
-                "Leg curl assis",
-                "Leg curl allongé",
-                "Nordic curl",
-            ],
+            &["Leg curl assis", "Leg curl allongé", "Nordic curl"],
         ),
         _ => ("+0 kg", &[]),
     };
@@ -79,118 +45,182 @@ fn App() -> Element {
     rsx! {
         document::Link {
             rel: "stylesheet",
-            href: MAIN_CSS
+            href: MAIN_CSS,
         }
 
         main {
             id: "main",
 
-            // En-tête
             header {
                 class: "app-header",
-
                 div {
                     h1 { "GYMTRACK" }
                     p { "Ton entraînement. Tes données. Ta progression." }
                 }
-
                 div {
                     class: "profile",
                     "MP"
                 }
             }
 
-            // Tableau de bord
             section {
                 class: "dashboard",
-
                 div {
                     class: "anatomy-card",
 
-                    // Titre
                     div {
                         class: "section-heading",
-
                         div {
                             h2 { "Carte musculaire" }
                             p {
                                 "Sélectionne un groupe musculaire pour consulter ses informations."
                             }
                         }
-
                         span { "VUE DU CORPS" }
                     }
 
-                    // Contenu
                     div {
                         class: "anatomy-content",
 
-                        // Silhouettes et sélection
                         div {
                             class: "anatomy-left",
 
                             div {
                                 class: "body-view",
 
+                                // Silhouette de face.
                                 div {
                                     class: "body-image-container",
-
                                     span {
                                         class: "body-label",
                                         "FACE"
                                     }
 
-                                    img {
-                                        src: BODY_FRONT,
-                                        alt: "Silhouette musculaire vue de face",
-                                        class: "body-image"
+                                    div {
+                                        class: "body-image-wrapper",
+                                        img {
+                                            src: BODY_FRONT,
+                                            alt: "Anatomie musculaire vue de face",
+                                            class: "body-image",
+                                        }
+
+                                        div {
+                                            class: "muscle-overlay",
+
+                                            div {
+                                                class: if selected.as_str() == "Pectoraux" {
+                                                    "muscle-zone front-pecs selected"
+                                                } else {
+                                                    "muscle-zone front-pecs"
+                                                }
+                                            }
+                                            div {
+                                                class: if selected.as_str() == "Épaules" {
+                                                    "muscle-zone front-delts selected"
+                                                } else {
+                                                    "muscle-zone front-delts"
+                                                }
+                                            }
+                                            div {
+                                                class: if selected.as_str() == "Biceps" {
+                                                    "muscle-zone front-biceps selected"
+                                                } else {
+                                                    "muscle-zone front-biceps"
+                                                }
+                                            }
+                                            div {
+                                                class: if selected.as_str() == "Quadriceps" {
+                                                    "muscle-zone front-quads selected"
+                                                } else {
+                                                    "muscle-zone front-quads"
+                                                }
+                                            }
+                                        }
                                     }
                                 }
 
+                                // Silhouette de dos.
                                 div {
                                     class: "body-image-container",
-
                                     span {
                                         class: "body-label",
                                         "DOS"
                                     }
 
-                                    img {
-                                        src: BODY_BACK,
-                                        alt: "Silhouette musculaire vue de dos",
-                                        class: "body-image"
+                                    div {
+                                        class: "body-image-wrapper",
+                                        img {
+                                            src: BODY_BACK,
+                                            alt: "Anatomie musculaire vue de dos",
+                                            class: "body-image",
+                                        }
+
+                                        div {
+                                            class: "muscle-overlay",
+
+                                            div {
+                                                class: if selected.as_str() == "Épaules" {
+                                                    "muscle-zone back-delts selected"
+                                                } else {
+                                                    "muscle-zone back-delts"
+                                                }
+                                            }
+                                            div {
+                                                class: if selected.as_str() == "Dos" {
+                                                    "muscle-zone back-lats selected"
+                                                } else {
+                                                    "muscle-zone back-lats"
+                                                }
+                                            }
+                                            div {
+                                                class: if selected.as_str() == "Biceps" {
+                                                    "muscle-zone back-arms selected"
+                                                } else {
+                                                    "muscle-zone back-arms"
+                                                }
+                                            }
+                                            div {
+                                                class: if selected.as_str() == "Ischio-jambiers" {
+                                                    "muscle-zone back-hamstrings selected"
+                                                } else {
+                                                    "muscle-zone back-hamstrings"
+                                                }
+                                            }
+                                        }
                                     }
                                 }
                             }
 
-                            // Boutons des groupes musculaires
                             div {
                                 class: "muscle-selector",
-
                                 p { "GROUPES MUSCULAIRES" }
 
                                 div {
                                     class: "muscle-options",
 
-                                    for muscle in MUSCLE_GROUPS {
+                                    for muscle in MUSCLE_GROUPS.iter().copied() {
                                         button {
                                             key: "{muscle}",
-                                            class: if selected == muscle {
+                                            class: if selected.as_str() == muscle {
                                                 "muscle-choice active"
                                             } else {
                                                 "muscle-choice"
                                             },
                                             onclick: move |_| {
-                                                selected_muscle.set(muscle);
+                                                selected_muscle.set(muscle.to_string());
                                             },
                                             "{muscle}"
                                         }
                                     }
                                 }
+
+                                p {
+                                    class: "anatomy-hint",
+                                    "Les zones turquoise indiquent le groupe sélectionné."
+                                }
                             }
                         }
 
-                        // Carte d'informations
                         aside {
                             class: "muscle-card",
 
@@ -208,28 +238,27 @@ fn App() -> Element {
 
                             div {
                                 class: "progression",
-
                                 p { "Progression" }
-
                                 strong { "{progression}" }
+                                p {
+                                    class: "data-note",
+                                    "Valeur de démonstration — à relier à tes séances enregistrées."
+                                }
                             }
 
                             div {
                                 class: "exercise-list",
-
                                 p { "EXERCICES ASSOCIÉS" }
-
                                 ul {
-                                    for exercise in exercises {
-                                        li {
-                                            "{exercise}"
-                                        }
+                                    for exercise in exercises.iter() {
+                                        li { "{exercise}" }
                                     }
                                 }
                             }
 
                             button {
                                 class: "btn btn-accent",
+                                disabled: true,
                                 "Voir les exercices"
                             }
                         }
