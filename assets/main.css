@@ -237,6 +237,9 @@ textarea:focus {
     }
 }
 
+/* ========================================
+   GYMTRACK — INTERFACE
+   ======================================== */
 
 /* EN-TÊTE */
 .app-header {
@@ -269,7 +272,7 @@ textarea:focus {
 
 /* TABLEAU DE BORD */
 .dashboard {
-    max-width: 1250px;
+    max-width: 1400px;
     margin: 30px auto;
     padding: 0 24px;
 }
@@ -279,7 +282,7 @@ textarea:focus {
     padding: 28px;
     background: var(--bg-secondary);
     border: 1px solid var(--border-color);
-    border-radius: 20px;
+    border-radius: var(--radius-lg);
 }
 
 .section-heading {
@@ -295,6 +298,7 @@ textarea:focus {
 
 .section-heading p {
     color: var(--text-secondary);
+    margin-bottom: 0;
 }
 
 .section-heading span,
@@ -307,7 +311,7 @@ textarea:focus {
 /* DISPOSITION DU CORPS ET DES STATISTIQUES */
 .anatomy-content {
     display: grid;
-    grid-template-columns: 1fr 280px;
+    grid-template-columns: minmax(0, 1fr) 280px;
     gap: 30px;
     align-items: center;
 }
@@ -316,38 +320,60 @@ textarea:focus {
     display: flex;
     justify-content: center;
     align-items: center;
-    gap: 35px;
-    min-height: 390px;
+    gap: 45px;
+    min-width: 0;
+    min-height: 460px;
 }
 
-.body-placeholder {
-    width: 190px;
-    height: 350px;
+.body-image-container {
     display: flex;
     flex-direction: column;
-    justify-content: center;
     align-items: center;
-    gap: 12px;
-    border: 1px dashed #3f3f46;
-    border-radius: 16px;
-    color: var(--text-secondary);
+    justify-content: center;
+
+    width: 250px;
+    height: 430px;
+
+    position: relative;
 }
 
-.body-placeholder span {
-    font-size: 12px;
+.body-label {
+    color: var(--text-muted);
+    font-size: 11px;
     letter-spacing: 2px;
+    margin-bottom: 12px;
 }
 
-.body-placeholder p {
-    font-size: 13px;
+.body-image {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+
+    transition: transform var(--transition);
 }
 
-/* CARTE MUSCLE */
+.body-image-container:hover .body-image {
+    transform: scale(1.04);
+}
+
+/* ========================================
+   CARTE MUSCULAIRE
+   ======================================== */
+
 .muscle-card {
     padding: 22px;
     background: var(--bg-card);
     border: 1px solid var(--border-color);
     border-radius: 16px;
+
+    transition:
+        border-color var(--transition),
+        background var(--transition);
+}
+
+.muscle-card:hover {
+    border-color: #3b3b42;
 }
 
 .muscle-icon {
@@ -357,6 +383,7 @@ textarea:focus {
 
 .muscle-card h3 {
     font-size: 22px;
+    margin-bottom: 0;
 }
 
 .progression {
@@ -376,10 +403,13 @@ textarea:focus {
 .chart-placeholder {
     height: 90px;
     margin: 20px 0;
+
     display: grid;
     place-items: center;
+
     color: var(--text-muted);
     font-size: 12px;
+
     border-bottom: 1px solid var(--border-color);
 }
 
@@ -387,22 +417,78 @@ textarea:focus {
     width: 100%;
 }
 
-/* RESPONSIVE */
+/* ========================================
+   RESPONSIVE — TABLETTES ET MOBILES
+   ======================================== */
+
+@media (max-width: 1000px) {
+    .anatomy-content {
+        grid-template-columns: minmax(0, 1fr) 250px;
+        gap: 20px;
+    }
+
+    .body-view {
+        gap: 20px;
+    }
+
+    .body-image-container {
+        width: 210px;
+        height: 390px;
+    }
+}
+
 @media (max-width: 750px) {
+    .dashboard {
+        padding: 0 16px;
+    }
+
+    .anatomy-card {
+        padding: 20px;
+    }
+
     .anatomy-content {
         grid-template-columns: 1fr;
     }
 
     .body-view {
-        gap: 12px;
+        gap: 10px;
+        min-height: 350px;
     }
 
-    .body-placeholder {
+    .body-image-container {
         width: 45%;
+        height: 330px;
     }
 
     .section-heading {
         align-items: flex-start;
         gap: 10px;
+    }
+
+    .muscle-card {
+        width: 100%;
+    }
+}
+
+@media (max-width: 450px) {
+    .app-header {
+        padding: 20px;
+    }
+
+    .app-header h1 {
+        font-size: 22px;
+    }
+
+    .body-view {
+        gap: 5px;
+    }
+
+    .body-image-container {
+        width: 48%;
+        height: 280px;
+    }
+
+    .anatomy-card {
+        padding: 16px;
     }
 }

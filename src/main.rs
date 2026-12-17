@@ -2,6 +2,8 @@
 use dioxus::prelude::*;
 
 const MAIN_CSS: Asset = asset!("/assets/main.css");
+const BODY_FRONT: Asset = asset!("/assets/body-front.png");
+const BODY_BACK: Asset = asset!("/assets/body-back.png");
 
 fn main() {
     dioxus::launch(App);
@@ -52,18 +54,28 @@ fn App() -> Element {
                         class: "anatomy-content",
 
                         div {
-                            class: "body-view",
-                            div {
-                                class: "body-placeholder",
-                                span { "FACE" }
-                                p { "Silhouette avant" }
-                            }
-                            div {
-                                class: "body-placeholder",
-                                span { "DOS" }
-                                p { "Silhouette arrière" }
-                            }
+                    class: "body-view",
+
+                 div {
+                    class: "body-image-container",
+                    span { class: "body-label", "FACE" }
+                    img {
+                        src: BODY_FRONT,
+                        alt: "Silhouette musculaire vue de face",
+                        class: "body-image"
                         }
+                    }
+
+                div {
+                class: "body-image-container",
+                span { class: "body-label", "DOS" }
+                img {
+                    src: BODY_BACK,
+                    alt: "Silhouette musculaire vue de dos",
+                    class: "body-image"
+                    }
+                }
+}
 
                         // Statistiques du muscle sélectionné
                         aside {
