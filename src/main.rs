@@ -1,11 +1,13 @@
 mod components;
 mod models;
+mod stats;
 mod storage;
 
 use dioxus::prelude::*;
 
 use crate::components::body_map::BodyMap;
 use crate::models::{Exercise, MuscleGroup, Page, WorkoutSession, WorkoutSet};
+use crate::stats::{compute_exercise_stats, compute_muscle_stats};
 use crate::storage::{load_exercises, load_sessions, save_exercises, save_sessions};
 
 const MAIN_CSS: Asset = asset!("/assets/main.css");
@@ -55,9 +57,12 @@ fn App() -> Element {
     let selected = selected_muscle();
     let current_filter = exercise_filter();
     let all_exercises = exercises();
+    let all_sessions = sessions();
     let current_draft_sets = draft_sets();
-    let total_sessions = sessions.read().len();
+    let total_sessions = all_sessions.len();
     let query_lower = search_query().trim().to_lowercase();
+
+    let muscle_stats = compute_muscle_stats(selected, &all_exercises, &all_sessions);
 
     let effective_exo_id = if all_exercises.iter().any(|e| e.id == selected_exo_id()) {
         selected_exo_id()
@@ -77,9 +82,10 @@ fn App() -> Element {
         .collect();
 
     let date_filter = history_date_filter();
-    let mut visible_sessions: Vec<WorkoutSession> = sessions()
-        .into_iter()
+    let mut visible_sessions: Vec<WorkoutSession> = all_sessions
+        .iter()
         .filter(|s| date_filter.is_empty() || s.date == date_filter)
+        .cloned()
         .collect();
     visible_sessions.sort_by(|a, b| b.date.cmp(&a.date).then_with(|| b.id.cmp(&a.id)));
 
@@ -216,11 +222,19 @@ fn App() -> Element {
 
                                     div {
                                         class: "progression",
-                                        p { "Progression" }
-                                        strong { "{selected.demo_progression()}" }
-                                        p {
-                                            class: "data-note",
-                                            "Valeur de démonstration — à relier à tes séances enregistrées."
+                                        p { "Volume total travaillé" }
+                                        if muscle_stats.sets_count == 0 {
+                                            strong { "0 kg" }
+                                            p {
+                                                class: "data-note",
+                                                "Aucune série enregistrée pour ce groupe."
+                                            }
+                                        } else {
+                                            strong { "{muscle_stats.total_volume_kg:.0} kg" }
+                                            p {
+                                                class: "data-note",
+                                                "{muscle_stats.sets_count} série(s) sur {muscle_stats.sessions_count} séance(s) • Record : {muscle_stats.max_weight_kg} kg"
+                                            }
                                         }
                                     }
 
@@ -368,28 +382,48 @@ fn App() -> Element {
                                 div {
                                     class: "exercises-grid",
                                     for exo in filtered_exercises {
-                                        div {
-                                            key: "{exo.id}",
-                                            class: "exercise-item-card",
-                                            div {
-                                                class: "exercise-card-top",
-                                                span {
-                                                    class: "eyebrow",
-                                                    "{exo.muscle_group.label()}"
+                                        {
+                                            let exo_stats = compute_exercise_stats(exo.id, &all_sessions);
+                                            rsx! {
+                                                div {
+                                                    key: "{exo.id}",
+                                                    class: "exercise-item-card",
+                                                    div {
+                                                        class: "exercise-card-top",
+                                                        span {
+                                                            class: "eyebrow",
+                                                            "{exo.muscle_group.label()}"
+                                                        }
+                                                        button {
+                                                            class: "btn-delete",
+                                                            title: "Supprimer cet exercice",
+                                                            onclick: move |_| {
+                                                                exercises.write().retain(|e| e.id != exo.id);
+                                                            },
+                                                            "×"
+                                                        }
+                                                    }
+                                                    h3 { "{exo.name}" }
+                                                    if exo_stats.sets_count == 0 {
+                                                        p {
+                                                            class: "data-note",
+                                                            "Aucune série enregistrée pour le moment."
+                                                        }
+                                                    } else {
+                                                        p {
+                                                            class: "exercise-stat-line",
+                                                            "Record : "
+                                                            strong { "{exo_stats.max_weight_kg} kg" }
+                                                            " • {exo_stats.sets_count} série(s)"
+                                                        }
+                                                        if let Some((last_date, reps, weight)) = exo_stats.last_set {
+                                                            p {
+                                                                class: "data-note",
+                                                                "Dernière : {reps} reps × {weight} kg ({last_date})"
+                                                            }
+                                                        }
+                                                    }
                                                 }
-                                                button {
-                                                    class: "btn-delete",
-                                                    title: "Supprimer cet exercice",
-                                                    onclick: move |_| {
-                                                        exercises.write().retain(|e| e.id != exo.id);
-                                                    },
-                                                    "×"
-                                                }
-                                            }
-                                            h3 { "{exo.name}" }
-                                            p {
-                                                class: "data-note",
-                                                "Aucune série enregistrée pour le moment."
                                             }
                                         }
                                     }

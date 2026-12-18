@@ -50,21 +50,6 @@ impl MuscleGroup {
             MuscleGroup::Mollets => "Mollets",
         }
     }
-
-    pub fn demo_progression(self) -> &'static str {
-        match self {
-            MuscleGroup::Pectoraux => "+4,0 kg",
-            MuscleGroup::Epaules => "+6,5 kg",
-            MuscleGroup::Biceps => "+2,5 kg",
-            MuscleGroup::Triceps => "+3,5 kg",
-            MuscleGroup::Abdominaux => "+2,0 kg",
-            MuscleGroup::Dos => "+5,0 kg",
-            MuscleGroup::Fessiers => "+8,0 kg",
-            MuscleGroup::Quadriceps => "+7,5 kg",
-            MuscleGroup::IschioJambiers => "+3,0 kg",
-            MuscleGroup::Mollets => "+5,0 kg",
-        }
-    }
 }
 
 #[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]

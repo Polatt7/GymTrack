@@ -1064,3 +1064,17 @@ h1, h2, h3, p {
         grid-template-columns: 28px minmax(0, 1fr);
     }
 }
+
+/* =========================================
+   STATISTIQUES EXERCICES (ÉTAPE 7)
+   ========================================= */
+
+.exercise-stat-line {
+    margin: 8px 0 4px;
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.exercise-stat-line strong {
+    color: var(--accent-primary);
+}
