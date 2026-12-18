@@ -34,6 +34,10 @@ fn App() -> Element {
     let mut draft_sets = use_signal(Vec::<WorkoutSet>::new);
     let mut session_feedback = use_signal(String::new);
 
+    // État page Historique
+    let mut history_date_filter = use_signal(String::new);
+    let mut expanded_session_id = use_signal(|| Option::<u32>::None);
+
     // Données persistantes
     let mut exercises = use_signal(load_exercises);
     let mut sessions = use_signal(load_sessions);
@@ -71,6 +75,13 @@ fn App() -> Element {
         })
         .cloned()
         .collect();
+
+    let date_filter = history_date_filter();
+    let mut visible_sessions: Vec<WorkoutSession> = sessions()
+        .into_iter()
+        .filter(|s| date_filter.is_empty() || s.date == date_filter)
+        .collect();
+    visible_sessions.sort_by(|a, b| b.date.cmp(&a.date).then_with(|| b.id.cmp(&a.id)));
 
     let nav_class = |page: Page| {
         if active_page == page {
@@ -606,14 +617,146 @@ fn App() -> Element {
 
                     Page::Historique => rsx! {
                         div {
-                            class: "anatomy-card empty-page",
-                            span { class: "eyebrow", "PROCHAINE ÉTAPE" }
-                            h2 { "Historique & calendrier" }
-                            p { "Tu as actuellement {total_sessions} séance(s) enregistrée(s). On les affichera ici par date à l'Étape 6." }
-                            button {
-                                class: "btn-secondary",
-                                onclick: move |_| current_page.set(Page::Seances),
-                                "Aller dans Séances"
+                            class: "anatomy-card",
+
+                            div {
+                                class: "section-heading",
+                                div {
+                                    h2 { "Historique des séances" }
+                                    p { "Retrouve tes entraînements par date et consulte le détail de chaque série." }
+                                }
+                                button {
+                                    class: "btn-secondary",
+                                    onclick: move |_| current_page.set(Page::Seances),
+                                    "+ Nouvelle séance"
+                                }
+                            }
+
+                            // Filtre par date
+                            div {
+                                class: "history-toolbar",
+                                div {
+                                    class: "field-group",
+                                    label { class: "field-label", "FILTRER PAR DATE" }
+                                    input {
+                                        class: "form-input",
+                                        r#type: "date",
+                                        value: "{history_date_filter}",
+                                        oninput: move |evt| history_date_filter.set(evt.value()),
+                                    }
+                                }
+                                if !date_filter.is_empty() {
+                                    button {
+                                        class: "btn-secondary",
+                                        onclick: move |_| history_date_filter.set(String::new()),
+                                        "Afficher toutes les dates"
+                                    }
+                                }
+                            }
+
+                            if visible_sessions.is_empty() {
+                                div {
+                                    class: "empty-page",
+                                    h2 {
+                                        if total_sessions == 0 {
+                                            "Aucune séance enregistrée"
+                                        } else {
+                                            "Aucune séance à cette date"
+                                        }
+                                    }
+                                    p {
+                                        if total_sessions == 0 {
+                                            "Enregistre ta première séance dans l'onglet Séances pour commencer ton historique."
+                                        } else {
+                                            "Sélectionne une autre date ou affiche toutes les séances."
+                                        }
+                                    }
+                                }
+                            } else {
+                                div {
+                                    class: "history-list",
+                                    for session in visible_sessions {
+                                        {
+                                            let session_id = session.id;
+                                            let is_expanded = expanded_session_id() == Some(session_id);
+                                            let sets_count = session.sets.len();
+                                            let total_volume: f32 = session
+                                                .sets
+                                                .iter()
+                                                .map(|s| s.reps as f32 * s.weight_kg)
+                                                .sum();
+
+                                            rsx! {
+                                                article {
+                                                    key: "hist-{session_id}",
+                                                    class: "history-card",
+
+                                                    div {
+                                                        class: "history-card-header",
+                                                        div {
+                                                            span { class: "eyebrow", "{session.date}" }
+                                                            h3 { "{session.title}" }
+                                                            p {
+                                                                class: "history-summary",
+                                                                "{sets_count} série(s) • Volume total : {total_volume:.0} kg"
+                                                            }
+                                                        }
+
+                                                        div {
+                                                            class: "history-card-actions",
+                                                            button {
+                                                                class: "btn-secondary",
+                                                                onclick: move |_| {
+                                                                    if expanded_session_id() == Some(session_id) {
+                                                                        expanded_session_id.set(None);
+                                                                    } else {
+                                                                        expanded_session_id.set(Some(session_id));
+                                                                    }
+                                                                },
+                                                                if is_expanded { "Masquer" } else { "Détails" }
+                                                            }
+                                                            button {
+                                                                class: "btn-delete",
+                                                                title: "Supprimer cette séance",
+                                                                onclick: move |_| {
+                                                                    sessions.write().retain(|s| s.id != session_id);
+                                                                    if expanded_session_id() == Some(session_id) {
+                                                                        expanded_session_id.set(None);
+                                                                    }
+                                                                },
+                                                                "×"
+                                                            }
+                                                        }
+                                                    }
+
+                                                    if is_expanded {
+                                                        div {
+                                                            class: "history-sets",
+                                                            for (idx, set) in session.sets.iter().enumerate() {
+                                                                {
+                                                                    let exo_name = all_exercises
+                                                                        .iter()
+                                                                        .find(|e| e.id == set.exercise_id)
+                                                                        .map(|e| e.name.as_str())
+                                                                        .unwrap_or("Exercice supprimé");
+                                                                    rsx! {
+                                                                        div {
+                                                                            key: "hset-{session_id}-{set.id}",
+                                                                            class: "set-row history-set-row",
+                                                                            span { class: "set-index", "#{idx + 1}" }
+                                                                            strong { class: "set-exo", "{exo_name}" }
+                                                                            span { class: "set-metrics", "{set.reps} reps × {set.weight_kg} kg" }
+                                                                        }
+                                                                    }
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
                             }
                         }
                     },
