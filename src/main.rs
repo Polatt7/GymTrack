@@ -5,7 +5,7 @@ mod storage;
 use dioxus::prelude::*;
 
 use crate::components::body_map::BodyMap;
-use crate::models::{Exercise, MuscleGroup, Page};
+use crate::models::{Exercise, MuscleGroup, Page, WorkoutSession, WorkoutSet};
 use crate::storage::{load_exercises, load_sessions, save_exercises, save_sessions};
 
 const MAIN_CSS: Asset = asset!("/assets/main.css");
@@ -20,12 +20,23 @@ fn App() -> Element {
     let mut selected_muscle = use_signal(|| MuscleGroup::Pectoraux);
     let mut exercise_filter = use_signal(|| Option::<MuscleGroup>::None);
 
+    // État page Exercices
     let mut search_query = use_signal(String::new);
     let mut new_exercise_name = use_signal(String::new);
     let mut new_exercise_group = use_signal(|| MuscleGroup::Pectoraux);
 
+    // État page Séances (brouillon en cours)
+    let mut session_title = use_signal(|| String::from("Séance du jour"));
+    let mut session_date = use_signal(|| String::from("2026-12-18"));
+    let mut selected_exo_id = use_signal(|| 1u32);
+    let mut input_reps = use_signal(|| String::from("10"));
+    let mut input_weight = use_signal(|| String::from("60"));
+    let mut draft_sets = use_signal(Vec::<WorkoutSet>::new);
+    let mut session_feedback = use_signal(String::new);
+
+    // Données persistantes
     let mut exercises = use_signal(load_exercises);
-    let sessions = use_signal(load_sessions);
+    let mut sessions = use_signal(load_sessions);
 
     // Sauvegarde automatique dans le navigateur à chaque modification.
     use_effect(move || {
@@ -40,7 +51,15 @@ fn App() -> Element {
     let selected = selected_muscle();
     let current_filter = exercise_filter();
     let all_exercises = exercises();
+    let current_draft_sets = draft_sets();
+    let total_sessions = sessions.read().len();
     let query_lower = search_query().trim().to_lowercase();
+
+    let effective_exo_id = if all_exercises.iter().any(|e| e.id == selected_exo_id()) {
+        selected_exo_id()
+    } else {
+        all_exercises.first().map(|e| e.id).unwrap_or(0)
+    };
 
     let filtered_exercises: Vec<Exercise> = all_exercises
         .iter()
@@ -370,14 +389,217 @@ fn App() -> Element {
 
                     Page::Seances => rsx! {
                         div {
-                            class: "anatomy-card empty-page",
-                            span { class: "eyebrow", "PROCHAINE ÉTAPE" }
-                            h2 { "Enregistrement des séances" }
-                            p { "Tu pourras bientôt démarrer une séance, saisir tes séries, répétitions et charges ici." }
-                            button {
-                                class: "btn-secondary",
-                                onclick: move |_| current_page.set(Page::Dashboard),
-                                "← Retour au tableau de bord"
+                            class: "anatomy-card",
+
+                            div {
+                                class: "section-heading",
+                                div {
+                                    h2 { "Nouvelle séance" }
+                                    p { "Ajoute tes séries au fil de l'entraînement puis enregistre la séance." }
+                                }
+                                span { "{total_sessions} SÉANCE(S) ENREGISTRÉE(S)" }
+                            }
+
+                            // Infos de la séance (titre + date)
+                            div {
+                                class: "session-meta",
+                                div {
+                                    class: "field-group",
+                                    label { class: "field-label", "TITRE DE LA SÉANCE" }
+                                    input {
+                                        class: "form-input",
+                                        r#type: "text",
+                                        placeholder: "Ex: Push, Haut du corps, Jambes...",
+                                        value: "{session_title}",
+                                        oninput: move |evt| session_title.set(evt.value()),
+                                    }
+                                }
+                                div {
+                                    class: "field-group",
+                                    label { class: "field-label", "DATE" }
+                                    input {
+                                        class: "form-input",
+                                        r#type: "date",
+                                        value: "{session_date}",
+                                        oninput: move |evt| session_date.set(evt.value()),
+                                    }
+                                }
+                            }
+
+                            // Formulaire d'ajout d'une série
+                            form {
+                                class: "set-form",
+                                onsubmit: move |evt| {
+                                    evt.prevent_default();
+                                    let reps = input_reps().trim().parse::<u32>().unwrap_or(0);
+                                    let weight = input_weight()
+                                        .trim()
+                                        .replace(',', ".")
+                                        .parse::<f32>()
+                                        .unwrap_or(-1.0);
+
+                                    if effective_exo_id > 0 && reps > 0 && weight >= 0.0 {
+                                        let next_set_id = draft_sets
+                                            .read()
+                                            .iter()
+                                            .map(|s| s.id)
+                                            .max()
+                                            .unwrap_or(0)
+                                            + 1;
+                                        draft_sets.write().push(WorkoutSet {
+                                            id: next_set_id,
+                                            exercise_id: effective_exo_id,
+                                            reps,
+                                            weight_kg: weight,
+                                        });
+                                        session_feedback.set(String::new());
+                                    }
+                                },
+
+                                div {
+                                    class: "field-group",
+                                    label { class: "field-label", "EXERCICE" }
+                                    select {
+                                        class: "form-select",
+                                        value: "{effective_exo_id}",
+                                        onchange: move |evt| {
+                                            if let Ok(id) = evt.value().parse::<u32>() {
+                                                selected_exo_id.set(id);
+                                            }
+                                        },
+                                        for exo in all_exercises.iter() {
+                                            option {
+                                                key: "exo-opt-{exo.id}",
+                                                value: "{exo.id}",
+                                                "{exo.name} ({exo.muscle_group.label()})"
+                                            }
+                                        }
+                                    }
+                                }
+
+                                div {
+                                    class: "field-group",
+                                    label { class: "field-label", "RÉPÉTITIONS" }
+                                    input {
+                                        class: "form-input",
+                                        r#type: "number",
+                                        min: "1",
+                                        placeholder: "10",
+                                        value: "{input_reps}",
+                                        oninput: move |evt| input_reps.set(evt.value()),
+                                    }
+                                }
+
+                                div {
+                                    class: "field-group",
+                                    label { class: "field-label", "CHARGE (KG)" }
+                                    input {
+                                        class: "form-input",
+                                        r#type: "number",
+                                        step: "0.5",
+                                        min: "0",
+                                        placeholder: "60",
+                                        value: "{input_weight}",
+                                        oninput: move |evt| input_weight.set(evt.value()),
+                                    }
+                                }
+
+                                button {
+                                    class: "btn btn-inline set-submit",
+                                    r#type: "submit",
+                                    "+ Série"
+                                }
+                            }
+
+                            // Liste des séries ajoutées à la séance en cours
+                            div {
+                                class: "draft-sets-box",
+                                p {
+                                    class: "field-label",
+                                    "SÉRIES DE CETTE SÉANCE ({current_draft_sets.len()})"
+                                }
+
+                                if current_draft_sets.is_empty() {
+                                    p {
+                                        class: "empty-search",
+                                        "Aucune série ajoutée pour l'instant. Sélectionne un exercice ci-dessus pour commencer."
+                                    }
+                                } else {
+                                    div {
+                                        class: "sets-list",
+                                        for (index, set) in current_draft_sets.iter().enumerate() {
+                                            {
+                                                let set_id = set.id;
+                                                let exo_name = all_exercises
+                                                    .iter()
+                                                    .find(|e| e.id == set.exercise_id)
+                                                    .map(|e| e.name.as_str())
+                                                    .unwrap_or("Exercice supprimé");
+                                                rsx! {
+                                                    div {
+                                                        key: "draft-set-{set_id}",
+                                                        class: "set-row",
+                                                        span { class: "set-index", "#{index + 1}" }
+                                                        strong { class: "set-exo", "{exo_name}" }
+                                                        span { class: "set-metrics", "{set.reps} reps × {set.weight_kg} kg" }
+                                                        button {
+                                                            class: "btn-delete",
+                                                            title: "Supprimer cette série",
+                                                            onclick: move |_| {
+                                                                draft_sets.write().retain(|s| s.id != set_id);
+                                                            },
+                                                            "×"
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            // Pied de page : enregistrer la séance
+                            div {
+                                class: "session-actions",
+                                if !session_feedback().is_empty() {
+                                    span {
+                                        class: "feedback-success",
+                                        "{session_feedback}"
+                                    }
+                                }
+                                button {
+                                    class: "btn btn-inline",
+                                    disabled: current_draft_sets.is_empty(),
+                                    onclick: move |_| {
+                                        let sets_to_save = draft_sets.read().clone();
+                                        if !sets_to_save.is_empty() {
+                                            let next_id = sessions
+                                                .read()
+                                                .iter()
+                                                .map(|s| s.id)
+                                                .max()
+                                                .unwrap_or(0)
+                                                + 1;
+                                            let title = {
+                                                let t = session_title().trim().to_string();
+                                                if t.is_empty() {
+                                                    String::from("Séance sans titre")
+                                                } else {
+                                                    t
+                                                }
+                                            };
+                                            sessions.write().push(WorkoutSession {
+                                                id: next_id,
+                                                date: session_date(),
+                                                title,
+                                                sets: sets_to_save,
+                                            });
+                                            draft_sets.write().clear();
+                                            session_feedback.set(String::from("✓ Séance enregistrée !"));
+                                        }
+                                    },
+                                    "Enregistrer la séance"
+                                }
                             }
                         }
                     },
@@ -387,11 +609,11 @@ fn App() -> Element {
                             class: "anatomy-card empty-page",
                             span { class: "eyebrow", "PROCHAINE ÉTAPE" }
                             h2 { "Historique & calendrier" }
-                            p { "Tes séances passées apparaîtront ici par date dès que la base de données sera branchée." }
+                            p { "Tu as actuellement {total_sessions} séance(s) enregistrée(s). On les affichera ici par date à l'Étape 6." }
                             button {
                                 class: "btn-secondary",
-                                onclick: move |_| current_page.set(Page::Dashboard),
-                                "← Retour au tableau de bord"
+                                onclick: move |_| current_page.set(Page::Seances),
+                                "Aller dans Séances"
                             }
                         }
                     },
