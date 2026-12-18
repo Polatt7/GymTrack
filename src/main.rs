@@ -1,10 +1,12 @@
 mod components;
 mod models;
+mod storage;
 
 use dioxus::prelude::*;
 
 use crate::components::body_map::BodyMap;
-use crate::models::{default_exercises, MuscleGroup, Page};
+use crate::models::{MuscleGroup, Page};
+use crate::storage::{load_exercises, load_sessions, save_exercises, save_sessions};
 
 const MAIN_CSS: Asset = asset!("/assets/main.css");
 
@@ -17,7 +19,18 @@ fn App() -> Element {
     let mut current_page = use_signal(|| Page::Dashboard);
     let mut selected_muscle = use_signal(|| MuscleGroup::Pectoraux);
     let mut exercise_filter = use_signal(|| Option::<MuscleGroup>::None);
-    let exercises = use_signal(default_exercises);
+
+    let exercises = use_signal(load_exercises);
+    let sessions = use_signal(load_sessions);
+
+    // Sauvegarde automatique dans le navigateur à chaque modification.
+    use_effect(move || {
+        save_exercises(&exercises.read());
+    });
+
+    use_effect(move || {
+        save_sessions(&sessions.read());
+    });
 
     let active_page = current_page();
     let selected = selected_muscle();

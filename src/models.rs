@@ -1,3 +1,5 @@
+use serde::{Deserialize, Serialize};
+
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Page {
     Dashboard,
@@ -6,7 +8,7 @@ pub enum Page {
     Historique,
 }
 
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum MuscleGroup {
     Pectoraux,
     Epaules,
@@ -65,14 +67,14 @@ impl MuscleGroup {
     }
 }
 
-#[derive(Clone, PartialEq, Debug)]
+#[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
 pub struct Exercise {
     pub id: u32,
     pub name: String,
     pub muscle_group: MuscleGroup,
 }
 
-#[derive(Clone, PartialEq, Debug)]
+#[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
 pub struct WorkoutSet {
     pub id: u32,
     pub exercise_id: u32,
@@ -80,7 +82,7 @@ pub struct WorkoutSet {
     pub weight_kg: f32,
 }
 
-#[derive(Clone, PartialEq, Debug)]
+#[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
 pub struct WorkoutSession {
     pub id: u32,
     pub date: String, // Format ISO : "YYYY-MM-DD"
@@ -88,7 +90,7 @@ pub struct WorkoutSession {
     pub sets: Vec<WorkoutSet>,
 }
 
-/// Liste d'exercices par défaut au démarrage (sera chargée depuis la base à l'Étape 3).
+/// Liste d'exercices par défaut au démarrage.
 pub fn default_exercises() -> Vec<Exercise> {
     let raw: &[(&str, MuscleGroup)] = &[
         ("Développé couché", MuscleGroup::Pectoraux),
