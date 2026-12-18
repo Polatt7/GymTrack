@@ -5,7 +5,7 @@ mod storage;
 use dioxus::prelude::*;
 
 use crate::components::body_map::BodyMap;
-use crate::models::{MuscleGroup, Page};
+use crate::models::{Exercise, MuscleGroup, Page};
 use crate::storage::{load_exercises, load_sessions, save_exercises, save_sessions};
 
 const MAIN_CSS: Asset = asset!("/assets/main.css");
@@ -20,7 +20,11 @@ fn App() -> Element {
     let mut selected_muscle = use_signal(|| MuscleGroup::Pectoraux);
     let mut exercise_filter = use_signal(|| Option::<MuscleGroup>::None);
 
-    let exercises = use_signal(load_exercises);
+    let mut search_query = use_signal(String::new);
+    let mut new_exercise_name = use_signal(String::new);
+    let mut new_exercise_group = use_signal(|| MuscleGroup::Pectoraux);
+
+    let mut exercises = use_signal(load_exercises);
     let sessions = use_signal(load_sessions);
 
     // Sauvegarde automatique dans le navigateur à chaque modification.
@@ -36,6 +40,18 @@ fn App() -> Element {
     let selected = selected_muscle();
     let current_filter = exercise_filter();
     let all_exercises = exercises();
+    let query_lower = search_query().trim().to_lowercase();
+
+    let filtered_exercises: Vec<Exercise> = all_exercises
+        .iter()
+        .filter(|e| {
+            let matches_group = current_filter.is_none() || current_filter == Some(e.muscle_group);
+            let matches_search =
+                query_lower.is_empty() || e.name.to_lowercase().contains(&query_lower);
+            matches_group && matches_search
+        })
+        .cloned()
+        .collect();
 
     let nav_class = |page: Page| {
         if active_page == page {
@@ -209,7 +225,7 @@ fn App() -> Element {
                                 class: "section-heading",
                                 div {
                                     h2 { "Bibliothèque d'exercices" }
-                                    p { "Filtre par groupe musculaire pour consulter les exercices associés." }
+                                    p { "Ajoute tes exercices, recherche par nom ou filtre par groupe musculaire." }
                                 }
                                 button {
                                     class: "btn-secondary",
@@ -218,6 +234,75 @@ fn App() -> Element {
                                 }
                             }
 
+                            // Formulaire d'ajout d'exercice
+                            form {
+                                class: "exercise-form",
+                                onsubmit: move |evt| {
+                                    evt.prevent_default();
+                                    let trimmed = new_exercise_name().trim().to_string();
+                                    if !trimmed.is_empty() {
+                                        let next_id = exercises
+                                            .read()
+                                            .iter()
+                                            .map(|e| e.id)
+                                            .max()
+                                            .unwrap_or(0)
+                                            + 1;
+                                        exercises.write().push(Exercise {
+                                            id: next_id,
+                                            name: trimmed,
+                                            muscle_group: new_exercise_group(),
+                                        });
+                                        new_exercise_name.set(String::new());
+                                    }
+                                },
+                                input {
+                                    class: "form-input",
+                                    r#type: "text",
+                                    placeholder: "Nom du nouvel exercice (ex: Développé haltères)",
+                                    value: "{new_exercise_name}",
+                                    oninput: move |evt| new_exercise_name.set(evt.value()),
+                                }
+                                select {
+                                    class: "form-select",
+                                    value: "{new_exercise_group().label()}",
+                                    onchange: move |evt| {
+                                        if let Some(group) = MuscleGroup::ALL
+                                            .iter()
+                                            .copied()
+                                            .find(|g| g.label() == evt.value())
+                                        {
+                                            new_exercise_group.set(group);
+                                        }
+                                    },
+                                    for group in MuscleGroup::ALL {
+                                        option {
+                                            key: "opt-{group.label()}",
+                                            value: "{group.label()}",
+                                            "{group.label()}"
+                                        }
+                                    }
+                                }
+                                button {
+                                    class: "btn btn-inline",
+                                    r#type: "submit",
+                                    "+ Ajouter"
+                                }
+                            }
+
+                            // Barre de recherche
+                            div {
+                                class: "search-bar",
+                                input {
+                                    class: "form-input",
+                                    r#type: "search",
+                                    placeholder: "Rechercher un exercice...",
+                                    value: "{search_query}",
+                                    oninput: move |evt| search_query.set(evt.value()),
+                                }
+                            }
+
+                            // Filtres par groupe musculaire
                             div {
                                 class: "filter-bar",
                                 button {
@@ -243,20 +328,39 @@ fn App() -> Element {
                                 }
                             }
 
-                            div {
-                                class: "exercises-grid",
-                                for exo in all_exercises.iter().filter(|e| current_filter.is_none() || current_filter == Some(e.muscle_group)) {
-                                    div {
-                                        key: "{exo.id}",
-                                        class: "exercise-item-card",
-                                        span {
-                                            class: "eyebrow",
-                                            "{exo.muscle_group.label()}"
-                                        }
-                                        h3 { "{exo.name}" }
-                                        p {
-                                            class: "data-note",
-                                            "Aucune série enregistrée pour le moment."
+                            // Grille des exercices
+                            if filtered_exercises.is_empty() {
+                                p {
+                                    class: "empty-search",
+                                    "Aucun exercice ne correspond à ta recherche."
+                                }
+                            } else {
+                                div {
+                                    class: "exercises-grid",
+                                    for exo in filtered_exercises {
+                                        div {
+                                            key: "{exo.id}",
+                                            class: "exercise-item-card",
+                                            div {
+                                                class: "exercise-card-top",
+                                                span {
+                                                    class: "eyebrow",
+                                                    "{exo.muscle_group.label()}"
+                                                }
+                                                button {
+                                                    class: "btn-delete",
+                                                    title: "Supprimer cet exercice",
+                                                    onclick: move |_| {
+                                                        exercises.write().retain(|e| e.id != exo.id);
+                                                    },
+                                                    "×"
+                                                }
+                                            }
+                                            h3 { "{exo.name}" }
+                                            p {
+                                                class: "data-note",
+                                                "Aucune série enregistrée pour le moment."
+                                            }
                                         }
                                     }
                                 }

@@ -756,3 +756,99 @@ h1, h2, h3, p {
         white-space: nowrap;
     }
 }
+
+/* =========================================
+   GESTION DES EXERCICES (ÉTAPE 4)
+   ========================================= */
+
+.exercise-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 200px auto;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.search-bar {
+    margin-bottom: 16px;
+}
+
+.form-input,
+.form-select {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 14px;
+
+    background: var(--bg-card);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+
+    font-size: 14px;
+    transition: border-color var(--transition);
+}
+
+.form-input::placeholder {
+    color: var(--text-muted);
+}
+
+.form-input:focus,
+.form-select:focus {
+    outline: none;
+    border-color: var(--accent-primary);
+}
+
+.btn-inline {
+    width: auto;
+    padding: 0 20px;
+    white-space: nowrap;
+}
+
+.exercise-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.btn-delete {
+    width: 26px;
+    height: 26px;
+
+    display: grid;
+    place-items: center;
+
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-muted);
+
+    font-size: 18px;
+    line-height: 1;
+
+    transition:
+        color var(--transition),
+        background var(--transition),
+        border-color var(--transition);
+}
+
+.btn-delete:hover {
+    color: #f87171;
+    background: rgba(248, 113, 113, 0.12);
+    border-color: rgba(248, 113, 113, 0.3);
+}
+
+.empty-search {
+    padding: 36px 16px;
+    text-align: center;
+    color: var(--text-secondary);
+}
+
+@media (max-width: 750px) {
+    .exercise-form {
+        grid-template-columns: 1fr;
+    }
+
+    .btn-inline {
+        width: 100%;
+    }
+}
