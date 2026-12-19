@@ -1078,3 +1078,101 @@ h1, h2, h3, p {
 .exercise-stat-line strong {
     color: var(--accent-primary);
 }
+
+/* =========================================
+   SAUVEGARDE & TRANSFERT JSON (ÉTAPE 8)
+   ========================================= */
+
+.backup-panel {
+    margin-top: 28px;
+    padding: 22px;
+
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+}
+
+.backup-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+}
+
+.backup-header h3 {
+    margin: 6px 0 4px;
+    font-size: 18px;
+}
+
+.backup-download {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    text-decoration: none;
+}
+
+.backup-import {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    padding-top: 18px;
+    border-top: 1px solid var(--border-color);
+}
+
+.form-textarea {
+    width: 100%;
+    padding: 12px 14px;
+    resize: vertical;
+
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+
+    font-family: monospace;
+    font-size: 13px;
+    line-height: 1.5;
+    transition: border-color var(--transition);
+}
+
+.form-textarea::placeholder {
+    color: var(--text-muted);
+}
+
+.form-textarea:focus {
+    outline: none;
+    border-color: var(--accent-primary);
+}
+
+.backup-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 14px;
+    margin-top: 6px;
+}
+
+.feedback-error {
+    color: #f87171;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+@media (max-width: 650px) {
+    .backup-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .backup-download {
+        width: 100%;
+    }
+
+    .backup-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}
